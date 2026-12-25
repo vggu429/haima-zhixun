@@ -1,0 +1,22 @@
+spring:
+  main:
+    allow-circular-references: true
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  application:
+    name: train-core
+  profiles:
+    active: #spring.profiles.active#
+  cloud:
+    config:
+      enabled: false
+    nacos:
+      config:
+        prefix: ${spring.application.name}
+        fileExtension: yml
+        server-addr: nacos.registry.ilive:8848
+        group: ${spring.profiles.active}
+      discovery:
+        server-addr: nacos.registry.ilive:8848
+        group: ilive

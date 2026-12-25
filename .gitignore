@@ -1,0 +1,70 @@
+# ===================== 构建产物 / 依赖 =====================
+**/target/
+**/build/
+**/dist/
+**/dist-ssr/
+**/node_modules/
+**/.gradle/
+**/coverage/
+*.jar
+*.war
+*.ear
+# 保留 Maven Wrapper
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# ===================== 日志 / 运行时文件 =====================
+**/logs/
+**/log/
+*.log
+*.log.*
+**/uploads/
+**/upload/
+**/tmp/
+
+# ===================== IDE / 编辑器 / 系统 =====================
+.trae/
+.idea/
+**/.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===================== 敏感环境配置（仅提交 *.example.yml） =====================
+Train-Core/src/main/resources/config/application.yml
+Train-Core/src/main/resources/config/application-dev.yml
+Train-Core/src/main/resources/config/application-tls.yml
+Train-Core/src/main/resources/config/bootstrap-dev.yml
+Train-Core/src/main/resources/config/bootstrap-prod.yml
+Train-Core/src/main/resources/config/bootstrap-test.yml
+Train-Core/src/main/resources/config/*.bak
+
+# TLS / 密钥库二进制（本地开发证书，不入库）
+*.p12
+*.jks
+*.keystore
+
+# ===================== 大体积本地材料（含 >100MB 文件，不适合代码仓库） =====================
+/答辩材料/
+
+# 含硬编码云密钥的调试示例类（本地保留，不入库）
+Train-Core/src/main/java/com/ilive/train/base/utils/OssZipUtilsExample.java
+
+# ===================== 演示/答辩材料与脚手架遗留（不入库，本地保留） =====================
+/*.docx
+/*.pdf
+/*.pptx
+/*.png
+/调试样例文档/
+/Train-Core/doc/
+*.tar.gz
+*.tar
+
+# ===================== 其他临时文件 =====================
+*.tmp
+*.bak
+*.swp
+*~

@@ -1,0 +1,28 @@
+/**
+ * 全局基础样式：只保留最小复位。
+ * 设计令牌统一在 styles/tokens.css，组件样式不在本文件定义。
+ * 原先 Vite 脚手架残留的 .hero / .counter / #next-steps 等规则已移除，
+ * prefers-color-scheme 暗色分支一并移除（Naive UI 当前锁定浅色主题）。
+ */
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 管理端铺满整个视口：n-layout 的 height:100vh 才能撑满 */
+#app {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+}

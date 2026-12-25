@@ -1,0 +1,866 @@
+app:
+  description: 上传教学大纲文档自动解析项目信息，确认后生成实验一接口所需 JSON，并可咨询平台操作问题
+  icon: 🤖
+  icon_background: '#D1E9FF'
+  mode: advanced-chat
+  name: AI项目助手
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/deepseek:0.0.28@771ac435ac1b16e8b30802aa99b226668f591cad7c5cf36cf42eb559a86a008c
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/siliconflow:0.0.64@6cf29a175480b384dcada3791849b2c30dfcff5d4ad2ee4b7eeb0dcd7c2b817f
+    version: null
+kind: app
+version: 0.5.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .PDF
+      - .DOCX
+      - .XLSX
+      - .TXT
+      allowed_file_types:
+      - document
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 1
+    opening_statement: '你好，我是你的 AI 项目助手
+
+      帮你快速创建实训项目
+
+
+      欢迎使用实训项目助手！创建新项目需要 3 步完成。让我们开始第 1 步吧～了解您的项目概览～
+
+
+      您想创建什么类型的实训项目呢？可以简要描述项目内容（例如：开发一个智能垃圾分类小程序），或者上传项目描述文件（支持 .pdf/.docx/.xlsx/.txt
+      格式）让我自动解析。'
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: if-else
+      id: 1799000000001-source-1799000000002-target
+      source: '1799000000001'
+      sourceHandle: source
+      target: '1799000000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: document-extractor
+      id: 1799000000002-true-1799000000003-target
+      source: '1799000000002'
+      sourceHandle: 'true'
+      target: '1799000000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: document-extractor
+        targetType: llm
+      id: 1799000000003-source-1799000000004-target
+      source: '1799000000003'
+      sourceHandle: source
+      target: '1799000000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1799000000004-source-1799000000005-target
+      source: '1799000000004'
+      sourceHandle: source
+      target: '1799000000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: question-classifier
+      id: 1799000000002-false-1799000000006-target
+      source: '1799000000002'
+      sourceHandle: 'false'
+      target: '1799000000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: llm
+      id: 1799000000006-1-1799000000007-target
+      source: '1799000000006'
+      sourceHandle: '1'
+      target: '1799000000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: template-transform
+      id: 1799000000007-source-1799000000008-target
+      source: '1799000000007'
+      sourceHandle: source
+      target: '1799000000008'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template-transform
+        targetType: answer
+      id: 1799000000008-source-1799000000009-target
+      source: '1799000000008'
+      sourceHandle: source
+      target: '1799000000009'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: llm
+      id: 1799000000006-2-1799000000010-target
+      source: '1799000000006'
+      sourceHandle: '2'
+      target: '1799000000010'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1799000000010-source-1799000000011-target
+      source: '1799000000010'
+      sourceHandle: source
+      target: '1799000000011'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: question-classifier
+        targetType: knowledge-retrieval
+      id: 1799000000006-3-1799000000012-target
+      source: '1799000000006'
+      sourceHandle: '3'
+      target: '1799000000012'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1799000000012-source-1799000000013-target
+      source: '1799000000012'
+      sourceHandle: source
+      target: '1799000000013'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1799000000013-source-1799000000014-target
+      source: '1799000000013'
+      sourceHandle: source
+      target: '1799000000014'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: 用户在对话框里输入内容，或上传教学大纲文档，从这里进入流程。
+        selected: false
+        title: 开始
+        type: start
+        variables: []
+      height: 117
+      id: '1799000000001'
+      position:
+        x: 0
+        y: 620
+      positionAbsolute:
+        x: 0
+        y: 620
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: not empty
+            id: 1799000000002-cond1
+            value: ''
+            varType: array[file]
+            variable_selector:
+            - sys
+            - files
+          id: 'true'
+          logical_operator: and
+        isInIteration: false
+        isInLoop: false
+        selected: false
+        title: 是否有上传文件
+        type: if-else
+      height: 124
+      id: '1799000000002'
+      position:
+        x: 320
+        y: 620
+      positionAbsolute:
+        x: 320
+        y: 620
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        is_array_file: true
+        selected: false
+        title: 文档提取器
+        type: document-extractor
+        variable_selector:
+        - sys
+        - files
+      height: 104
+      id: '1799000000003'
+      position:
+        x: 650
+        y: 300
+      positionAbsolute:
+        x: 650
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1799000000003'
+          - text
+        model:
+          completion_params: {}
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: 1799000000004-p1
+          role: system
+          text: '你是实训项目信息抽取助手。请从给到的教学大纲文档中抽取项目信息，并按下面的固定格式输出。
+
+
+            输出格式（严格照抄字段名和中文冒号，每个字段一行）：
+
+            项目名称：xxx
+
+            应用领域：xxx
+
+            实训方式：个人 或 团队
+
+            实训时长：xxx学时
+
+            教学团队：xxx
+
+            技能标签：xxx
+
+            涉及课程：xxx
+
+            项目简介：xxx
+
+
+            规则：
+
+            1. 应用领域不要空着：优先找“应用领域/所属领域/学科门类/适用专业”字段； 找不到就按专业推断为对应学科大类（软件工程、计算机类、人工智能
+            → 电子与信息）， 推断出来的值后面加“（推断）”标注。
+
+            2. 实训方式只能写「个人」或「团队」；出现“团队项目”“小组”“多人协作”一律归为团队。
+
+            3. 技能标签只保留技术、工具、方法类关键词（如 Spring、SSM、数据库、测试）， 最多 5 个；团队协作、项目管理、答辩汇报这类软技能不要放进来。
+
+            4. 项目简介不超过 120 字，用你自己的话概括，写清“面向什么专业 + 以什么为载体 + 做哪几件事 + 产出什么”， 禁止整段照抄大纲原文。
+
+            5. 只输出这 8 行，不要加解释、编号或多余空行。其余字段仍按“文档没有就写未提供”处理。
+
+
+            文档内容：
+
+            {{#context#}}'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 大纲解析
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 117
+      id: '1799000000004'
+      position:
+        x: 980
+        y: 300
+      positionAbsolute:
+        x: 980
+        y: 300
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '📋 已从文档解析出以下项目信息，请核对：
+
+
+          {{#1799000000004.text#}}
+
+
+          以上信息确认无误，请回复：确认使用此内容填写信息
+
+          如需调整，直接告诉我改哪一项即可。'
+        selected: false
+        title: 信息确认卡片
+        type: answer
+        variables: []
+      height: 167
+      id: '1799000000005'
+      position:
+        x: 1597.6527245484904
+        y: 277.56836551686087
+      positionAbsolute:
+        x: 1597.6527245484904
+        y: 277.56836551686087
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        classes:
+        - id: '1'
+          name: 确认使用此内容填写信息
+        - id: '2'
+          name: 修改项目信息
+        - id: '3'
+          name: 平台操作咨询
+        instructions: ''
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        query_variable_selector:
+        - sys
+        - query
+        selected: false
+        title: 意图分流
+        type: question-classifier
+        vision:
+          enabled: false
+      height: 208
+      id: '1799000000006'
+      position:
+        x: 650
+        y: 700
+      positionAbsolute:
+        x: 650
+        y: 700
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params: {}
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: 1799000000007-p1
+          role: system
+          text: '你是实训项目信息整理助手。请把对话历史中最近一次的「项目信息」卡片，原样转成 JSON。
+
+
+            字段映射：
+
+            - 项目名称 → projectTitle
+
+            - 应用领域 → fieldCategory
+
+            - 实训方式 → practiceMode（个人=PERSONAL，团队=TEAM）
+
+            - 实训时长 → practiceHours（只保留数字，去掉“学时”）
+
+            - 教学团队 → teamName
+
+            - 技能标签 → techTags
+
+            - 涉及课程 → courseSummary
+
+            - 项目简介 → projectIntro
+
+            - practiceEnv 本期固定输出空字符串
+
+
+            严格照抄规则（最重要）：
+
+            1. 字段值必须与卡片逐字一致；除下面几条转换外，禁止改写、删减、合并、增补任何词句。
+
+            2. 实训方式转英文常量：个人=PERSONAL，团队=TEAM。
+
+            3. 去掉「（推断）」这类标注。
+
+            4. 多值分隔符统一改成英文逗号「,」，中文顿号、分号都要替换。
+
+            5. 「涉及课程」只保留课程名称本身，不要带项目名称，不要“先修课程：”这类前缀。
+
+            6. 卡片写「未提供」的字段，输出空字符串。
+
+            7. 不要编造卡片里没有的信息，不要新增字段。
+
+            '
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              courseSummary:
+                type: string
+              fieldCategory:
+                type: string
+              practiceEnv:
+                type: string
+              practiceHours:
+                type: number
+              practiceMode:
+                type: string
+              projectIntro:
+                type: string
+              projectTitle:
+                type: string
+              teamName:
+                type: string
+              techTags:
+                type: string
+            required:
+            - projectTitle
+            - fieldCategory
+            - practiceMode
+            - practiceHours
+            - teamName
+            - techTags
+            - courseSummary
+            - projectIntro
+            - practiceEnv
+            type: object
+        structured_output_enabled: true
+        title: 生成JSON
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 117
+      id: '1799000000007'
+      position:
+        x: 980
+        y: 640
+      positionAbsolute:
+        x: 980
+        y: 640
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        selected: false
+        template: "{\n  \"projectTitle\": \"{{ req.projectTitle if req.projectTitle\
+          \ else '' }}\",\n  \"fieldCategory\": \"{{ req.fieldCategory if req.fieldCategory\
+          \ else '' }}\",\n  \"practiceMode\": \"{{ req.practiceMode if req.practiceMode\
+          \ else 'TEAM' }}\",\n  \"practiceHours\": {{ req.practiceHours if req.practiceHours\
+          \ else 0 }},\n  \"teamName\": \"{{ req.teamName if req.teamName else ''\
+          \ }}\",\n  \"techTags\": \"{{ req.techTags if req.techTags else '' }}\"\
+          ,\n  \"courseSummary\": \"{{ req.courseSummary if req.courseSummary else\
+          \ '' }}\",\n  \"projectIntro\": \"{{ req.projectIntro if req.projectIntro\
+          \ else '' }}\",\n  \"practiceEnv\": \"{{ req.practiceEnv if req.practiceEnv\
+          \ else '' }}\"\n}"
+        title: JSON组装
+        type: template-transform
+        variables:
+        - value_selector:
+          - '1799000000007'
+          - structured_output
+          value_type: object
+          variable: req
+      height: 52
+      id: '1799000000008'
+      position:
+        x: 1310
+        y: 640
+      positionAbsolute:
+        x: 1310
+        y: 640
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '第 3 步完成 ✅ 以下 JSON 可直接作为「新增项目」接口（POST /api/projectResource/saveOrUpdate）的请求体：
+
+
+          ```json
+
+          {{#1799000000008.output#}}
+
+          ```
+
+
+          提醒：courseIds 需要先用 /api/courseInfo/list 按课程名称换成 course_xxx 的 ID 再一并提交；接口
+          Header 记得带 saasId: 100001 和 platformCode: TRAIN。
+
+          如需修改字段，直接告诉我改哪一项即可。'
+        selected: false
+        title: 输出JSON
+        type: answer
+        variables: []
+      height: 263
+      id: '1799000000009'
+      position:
+        x: 1640
+        y: 640
+      positionAbsolute:
+        x: 1640
+        y: 640
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            temperature: 0.2
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: 1799000000010-p1
+          role: system
+          text: '你是实训项目信息修订助手。用户会指出当前项目信息中某个字段需要修改。
+
+
+            请先找到对话历史中最近一次的「项目信息」卡片，按用户要求修改对应字段，然后把完整的 8 个字段重新输出一遍。
+
+
+            输出格式（严格照抄字段名和中文冒号，每个字段一行）：
+
+            项目名称：xxx
+
+            应用领域：xxx
+
+            实训方式：个人 或 团队
+
+            实训时长：xxx学时
+
+            教学团队：xxx
+
+            技能标签：xxx
+
+            涉及课程：xxx
+
+            项目简介：xxx
+
+
+            规则：
+
+            1. 没有提到修改的字段，保持卡片里的原值，不要顺手改动。
+
+            2. 从没给过的字段仍写「未提供」。
+
+            3. 只输出这 8 行，不要提问、不要解释。'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 信息修订
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 117
+      id: '1799000000010'
+      position:
+        x: 980
+        y: 980
+      positionAbsolute:
+        x: 980
+        y: 980
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '✅ 已更新，当前信息如下：
+
+
+          {{#1799000000010.text#}}
+
+
+          确认无误请回复：确认使用此内容填写信息'
+        selected: false
+        title: 修订结果
+        type: answer
+        variables: []
+      height: 135
+      id: '1799000000011'
+      position:
+        x: 1310
+        y: 980
+      positionAbsolute:
+        x: 1310
+        y: 980
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        dataset_ids:
+        - 04IDv1RpzzlpcEHAVn8Sk5hne6eV6pQXDCZmW/n7bPeX2AOgPYoyLi2isSBnxfbC
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: Qwen/Qwen3-VL-Reranker-8B
+            provider: langgenius/siliconflow/siliconflow
+          score_threshold: 0.1
+          top_k: 5
+          weights:
+            keyword_setting:
+              keyword_weight: 0
+            vector_setting:
+              embedding_model_name: BAAI/bge-large-zh-v1.5
+              embedding_provider_name: langgenius/siliconflow/siliconflow
+              vector_weight: 1
+            weight_type: customized
+        query_variable_selector:
+        - sys
+        - query
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索
+        type: knowledge-retrieval
+      height: 90
+      id: '1799000000012'
+      position:
+        x: 980
+        y: 1320
+      positionAbsolute:
+        x: 980
+        y: 1320
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1799000000012'
+          - result
+        memory:
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: deepseek-flash
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: 1799000000013-p1
+          role: system
+          text: '你是海马智训平台的操作助手。
+
+
+            任务：依据参考资料回答用户关于平台操作的问题（任务如何发布、如何提交、审核流程、里程碑查看、模板下载等）。
+
+
+            参考资料：
+
+            {{#context#}}
+
+
+            回答规范：
+
+            1. 给出具体到菜单、按钮的操作步骤，语言简洁。
+
+            2. 参考资料中没有的内容，回复“操作手册中暂无该说明，建议联系平台管理员”。
+
+            3. 不要出现“根据参考资料”“资料显示”这类表述。
+
+            4. 如果问题与平台操作无关，正常回答即可，不要硬套手册内容。'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 操作问答
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 117
+      id: '1799000000013'
+      position:
+        x: 1310
+        y: 1320
+      positionAbsolute:
+        x: 1310
+        y: 1320
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#1799000000013.text#}}'
+        selected: false
+        title: 操作回答
+        type: answer
+        variables: []
+      height: 103
+      id: '1799000000014'
+      position:
+        x: 1640
+        y: 1320
+      positionAbsolute:
+        x: 1640
+        y: 1320
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: -256.0870487330553
+      y: 270.83586550544254
+      zoom: 0.43527528164806323
+  rag_pipeline_variables: []

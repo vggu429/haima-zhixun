@@ -1,0 +1,183 @@
+# ===================================================================
+# Spring Boot configuration:框架配置
+# ===================================================================
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: deleted  # 全局逻辑删除的实体字段名(since 3.3.0,配置后可以忽略不配置步骤2)
+      logic-delete-value: 1 # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
+      id-type: ASSIGN_ID #配置主键id生成策略采用雪花算法
+
+feign:
+  hystrix:
+    enabled: true
+  client:
+    config:
+      default:
+        connectTimeout: 1500
+        readTimeout: 2000
+
+train:
+  feign:
+    # 本环境用户服务不可达：关闭 Feign 解析当前登录人，列表/审核按匿名占位兜底，避免连接超时阻塞。
+    user-resolve-enabled: false
+  assistant:
+    # Dify 应用 API 地址（base，末尾不带 /chat-messages）；留空则走规则兜底
+    dify-base-url: http://192.168.230.128/v1
+    # Dify 应用 API Key（app- 开头）；为空则走规则兜底
+    api-key: CHANGE_ME_DIFY_API_KEY
+    # 会话归属用户标识（Dify 必填 user 字段）
+    user: group3
+    # 应用类型：chatflow 对话流（/chat-messages）/ workflow 工作流（/workflows/run）
+    app-type: chatflow
+
+# See https://github.com/Netflix/Hystrix/wiki/Configuration
+hystrix:
+  command:
+    default:
+      execution:
+        isolation:
+          strategy: SEMAPHORE
+          # See https://github.com/spring-cloud/spring-cloud-netflix/issues/1330
+          # thread:
+          #     timeoutInMilliseconds: 10000
+  shareSecurityContext: true
+
+management:
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include: [ 'configprops', 'env', 'health', 'info', 'jhimetrics', 'logfile', 'loggers', 'prometheus', 'threaddump' ]
+  endpoint:
+    health:
+      show-details: when_authorized
+      roles: 'ROLE_ADMIN'
+    jhimetrics:
+      enabled: true
+  info:
+    git:
+      mode: full
+  health:
+    mail:
+      enabled: false # When using the MailService, configure an SMTP server and set this to true
+  metrics:
+    export:
+      # Prometheus is the default metrics backend
+      prometheus:
+        enabled: true
+        step: 60
+    enable:
+      http: true
+      jvm: true
+      logback: true
+      process: true
+      system: true
+    distribution:
+      percentiles-histogram:
+        all: true
+      percentiles:
+        all: 0, 0.5, 0.75, 0.95, 0.99, 1.0
+    tags:
+      application: ${spring.application.name}
+    web:
+      server:
+        request:
+          autotime:
+            enabled: true
+
+spring:
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+      file-size-threshold: 0B
+  mvc:
+    async:
+      request-timeout: 600000  # 10分钟超时时间（毫秒）
+  application:
+    name: train-core
+  profiles:
+    include:
+      - swagger
+  jmx:
+    enabled: false
+  messages:
+    basename: i18n/messages
+  main:
+    allow-bean-definition-overriding: true
+  task:
+    execution:
+      thread-name-prefix: train-core-task-
+      pool:
+        core-size: 2
+        max-size: 50
+        queue-capacity: 10000
+    scheduling:
+      thread-name-prefix: train-core-scheduling-
+      pool:
+        size: 2
+  thymeleaf:
+    mode: HTML
+  output:
+    ansi:
+      console-available: true
+
+security:
+  oauth2:
+    client:
+      access-token-uri: http://localhost:9080/auth/realms/jhipster/protocol/openid-connect/token
+      user-authorization-uri: http://localhost:9080/auth/realms/jhipster/protocol/openid-connect/auth
+      client-id: web_app
+      client-secret: web_app
+      scope: openid profile email
+    resource:
+      filter-order: 3
+      user-info-uri: http://localhost:9080/auth/realms/jhipster/protocol/openid-connect/userinfo
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+
+# Properties to be exposed on the /info management endpoint
+info:
+  # Comma separated list of profiles that will trigger the ribbon to show
+  display-ribbon-on-profiles: 'dev'
+
+# ===================================================================
+# JHipster specific properties
+# ===================================================================
+jhipster:
+  clientApp:
+    name: 'trainCoreApp'
+  # By default CORS is disabled. Uncomment to enable.
+  # cors:
+  #     allowed-origins: "*"
+  #     allowed-methods: "*"
+  #     allowed-headers: "*"
+  #     exposed-headers: "Authorization,Link,X-Total-Count"
+  #     allow-credentials: true
+  #     max-age: 1800
+  mail:
+    from: train-core@localhost
+  swagger:
+    default-include-pattern: /api/.*
+    title: train-core API
+    description: train-core API documentation
+    version: 0.0.1
+    terms-of-service-url:
+    contact-name:
+    contact-url:
+    contact-email:
+    license: unlicensed
+    license-url:
+
+# ===================================================================
+# Custom configuration:一些不分环境的自定义配置，分环境的配置请放到nacos上
+# ===================================================================
+# application:
+

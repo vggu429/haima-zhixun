@@ -1,0 +1,2893 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "智慧实训平台 · 项目广场与项目审核接口集合",
+    "description": "依据 Train-Core 当前后端代码生成，可直接导入 Apifox（导入方式：数据导入 → OpenAPI/Swagger）。统一返回封装 OutVo{code,msg,success,data}，分页封装 ResultPage{page,pageSize,pageCount,totalNumber,data}。",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8101",
+      "description": "本地后端"
+    }
+  ],
+  "tags": [
+    {
+      "name": "项目资源-个人项目",
+      "description": "我的项目 / 详情 / 新建编辑 / 提交审核"
+    },
+    {
+      "name": "项目资源-广场与审核",
+      "description": "项目广场 / 待审核列表 / 审核操作 / 审核记录"
+    },
+    {
+      "name": "项目资源-其他操作",
+      "description": "删除 / 复制 / 下架 / 恢复"
+    },
+    {
+      "name": "课程信息",
+      "description": "课程下拉与课程信息维护"
+    },
+    {
+      "name": "审核日志",
+      "description": "项目审核记录通用接口"
+    },
+    {
+      "name": "项目课程关联",
+      "description": "项目-课程关联通用接口"
+    },
+    {
+      "name": "系统管理员",
+      "description": "用户 / 角色 / 学院管理"
+    },
+    {
+      "name": "AI项目助手",
+      "description": "Dify Chatflow 会话与文档解析"
+    },
+    {
+      "name": "首页看板",
+      "description": "状态统计 / 提交趋势 / 待办"
+    },
+    {
+      "name": "数据字典",
+      "description": "字典项查询与维护"
+    },
+    {
+      "name": "文件上传",
+      "description": "封面 / 视频 / 附件本地上传"
+    },
+    {
+      "name": "评分模板",
+      "description": "默认阶段模板（个人 / 团队）"
+    }
+  ],
+  "paths": {
+    "/api/projectResource/myPage": {
+      "get": {
+        "tags": [
+          "项目资源-个人项目"
+        ],
+        "summary": "1. 我的项目分页列表",
+        "operationId": "myPage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "projectTitle",
+            "in": "query",
+            "description": "项目名称（模糊）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fieldCategory",
+            "in": "query",
+            "description": "应用领域",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "practiceMode",
+            "in": "query",
+            "description": "实训方式：PERSONAL 个人 / TEAM 团队",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PERSONAL",
+                "TEAM"
+              ]
+            }
+          },
+          {
+            "name": "practiceEnv",
+            "in": "query",
+            "description": "实训环境：NONE / CODE_EDITOR / DEVOPS",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectStatus",
+            "in": "query",
+            "description": "DRAFT 建设中 / REVIEW 待审核 / REJECT 不通过 / APPROVED 通过",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "creatorName",
+            "in": "query",
+            "description": "创建人姓名（模糊）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hoursMin",
+            "in": "query",
+            "description": "学时下限（含）",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "hoursMax",
+            "in": "query",
+            "description": "学时上限（含）",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageProject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/getById": {
+      "get": {
+        "tags": [
+          "项目资源-个人项目"
+        ],
+        "summary": "2. 项目详情（含涉及课程）",
+        "operationId": "getProjectById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "项目ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoProject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/saveOrUpdate": {
+      "post": {
+        "tags": [
+          "项目资源-个人项目"
+        ],
+        "summary": "3. 新增 / 编辑项目（保存为建设中）",
+        "operationId": "saveOrUpdate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectResourceReq"
+              },
+              "example": {
+                "projectTitle": "基于 Spring Boot + Vue 的校园二手交易平台",
+                "fieldCategory": "软件开发",
+                "practiceMode": "TEAM",
+                "practiceHours": 16,
+                "techTags": "Spring Boot,Vue3,MySQL",
+                "coverImage": "/uploads/2026/12/15/cover.png",
+                "projectIntro": "面向校园师生的二手物品交易平台，覆盖需求分析、设计、开发、测试完整流程。",
+                "introVideo": "",
+                "teamName": "第三组",
+                "practiceEnv": "CODE_EDITOR",
+                "publicScope": "SCHOOL",
+                "courseIds": [
+                  "1001",
+                  "1002"
+                ],
+                "files": [],
+                "phases": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoProject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/submitAudit": {
+      "post": {
+        "tags": [
+          "项目资源-个人项目"
+        ],
+        "summary": "4. 提交审核",
+        "operationId": "submitAudit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectAuditReq"
+              },
+              "example": {
+                "id": "项目ID",
+                "auditResult": "",
+                "auditComment": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/auditLogPage": {
+      "get": {
+        "tags": [
+          "项目资源-广场与审核"
+        ],
+        "summary": "5. 项目审核记录分页",
+        "operationId": "auditLogPage",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "description": "关联项目ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageAuditLog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/squarePage": {
+      "get": {
+        "tags": [
+          "项目资源-广场与审核"
+        ],
+        "summary": "6. 项目广场（审核通过）",
+        "operationId": "squarePage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "projectTitle",
+            "in": "query",
+            "description": "项目名称（模糊）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "公开范围：self 本校 / global 全域",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "self",
+                "global"
+              ]
+            }
+          },
+          {
+            "name": "fieldCategoryList",
+            "in": "query",
+            "description": "应用领域多选（逗号分隔）",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "collectionFormat": "csv"
+            }
+          },
+          {
+            "name": "practiceModeList",
+            "in": "query",
+            "description": "实训方式多选（逗号分隔）",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "collectionFormat": "csv"
+            }
+          },
+          {
+            "name": "practiceEnvList",
+            "in": "query",
+            "description": "实训环境多选（逗号分隔）",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "collectionFormat": "csv"
+            }
+          },
+          {
+            "name": "hoursMin",
+            "in": "query",
+            "description": "学时下限（含）",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "hoursMax",
+            "in": "query",
+            "description": "学时上限（含）",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageProject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/auditPage": {
+      "get": {
+        "tags": [
+          "项目资源-广场与审核"
+        ],
+        "summary": "7. 待审核列表",
+        "operationId": "auditPage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "projectTitle",
+            "in": "query",
+            "description": "项目名称（模糊）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fieldCategory",
+            "in": "query",
+            "description": "应用领域",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "practiceMode",
+            "in": "query",
+            "description": "实训方式",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageProject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/audit": {
+      "post": {
+        "tags": [
+          "项目资源-广场与审核"
+        ],
+        "summary": "8. 审核操作（通过 / 不通过）",
+        "operationId": "audit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectAuditReq"
+              },
+              "example": {
+                "id": "项目ID",
+                "auditResult": "REJECT",
+                "auditComment": "项目简介不完整，请补充技术栈与实训目标后重新提交。"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/remove": {
+      "post": {
+        "tags": [
+          "项目资源-其他操作"
+        ],
+        "summary": "9. 逻辑删除项目",
+        "operationId": "removeProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "项目ID"
+                  }
+                }
+              },
+              "example": {
+                "id": "项目ID"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/copy": {
+      "post": {
+        "tags": [
+          "项目资源-其他操作"
+        ],
+        "summary": "10. 复制项目（拷贝主表 + 课程 + 附件 + 阶段，生成建设中新项目）",
+        "operationId": "copyProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectCopyReq"
+              },
+              "example": {
+                "id": "源项目ID",
+                "projectTitle": "副本-校园二手交易平台"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoProject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/disable": {
+      "post": {
+        "tags": [
+          "项目资源-其他操作"
+        ],
+        "summary": "11. 禁用已公开项目（下架）",
+        "operationId": "disableProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "项目ID"
+                  }
+                }
+              },
+              "example": {
+                "id": "项目ID"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectResource/enable": {
+      "post": {
+        "tags": [
+          "项目资源-其他操作"
+        ],
+        "summary": "12. 恢复启用已禁用项目（恢复本校公开）",
+        "operationId": "enableProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "项目ID"
+                  }
+                }
+              },
+              "example": {
+                "id": "项目ID"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courseInfo/list": {
+      "get": {
+        "tags": [
+          "课程信息"
+        ],
+        "summary": "课程下拉列表（条件查询）",
+        "operationId": "courseList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseName",
+            "in": "query",
+            "description": "课程名称（模糊）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoCourseList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courseInfo/page": {
+      "get": {
+        "tags": [
+          "课程信息"
+        ],
+        "summary": "课程信息分页查询",
+        "operationId": "coursePage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageCourse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courseInfo/getById": {
+      "get": {
+        "tags": [
+          "课程信息"
+        ],
+        "summary": "课程信息查询单个",
+        "operationId": "courseGetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoCourse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courseInfo/add": {
+      "post": {
+        "tags": [
+          "课程信息"
+        ],
+        "summary": "课程信息新增",
+        "operationId": "courseAdd",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseInfoBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoCourse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courseInfo/update": {
+      "put": {
+        "tags": [
+          "课程信息"
+        ],
+        "summary": "课程信息更新",
+        "operationId": "courseUpdate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseInfoBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoCourse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courseInfo/del": {
+      "delete": {
+        "tags": [
+          "课程信息"
+        ],
+        "summary": "课程信息删除",
+        "operationId": "courseDel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoBool"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectAuditLog/page": {
+      "get": {
+        "tags": [
+          "审核日志"
+        ],
+        "summary": "审核记录分页查询",
+        "operationId": "auditLogPageGeneric",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageAuditLog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectAuditLog/list": {
+      "get": {
+        "tags": [
+          "审核日志"
+        ],
+        "summary": "审核记录条件查询",
+        "operationId": "auditLogList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoAuditLogList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectAuditLog/getById": {
+      "get": {
+        "tags": [
+          "审核日志"
+        ],
+        "summary": "审核记录查询单个",
+        "operationId": "auditLogGetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoAuditLog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectAuditLog/add": {
+      "post": {
+        "tags": [
+          "审核日志"
+        ],
+        "summary": "审核记录新增",
+        "operationId": "auditLogAdd",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenericBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectAuditLog/update": {
+      "put": {
+        "tags": [
+          "审核日志"
+        ],
+        "summary": "审核记录更新",
+        "operationId": "auditLogUpdate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenericBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectAuditLog/del": {
+      "delete": {
+        "tags": [
+          "审核日志"
+        ],
+        "summary": "审核记录删除",
+        "operationId": "auditLogDel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoBool"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectCourseRel/page": {
+      "get": {
+        "tags": [
+          "项目课程关联"
+        ],
+        "summary": "项目课程关联分页查询",
+        "operationId": "courseRelPage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageGeneric"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectCourseRel/list": {
+      "get": {
+        "tags": [
+          "项目课程关联"
+        ],
+        "summary": "项目课程关联条件查询",
+        "operationId": "courseRelList",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoGenericList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectCourseRel/getById": {
+      "get": {
+        "tags": [
+          "项目课程关联"
+        ],
+        "summary": "项目课程关联查询单个",
+        "operationId": "courseRelGetById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoGeneric"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectCourseRel/add": {
+      "post": {
+        "tags": [
+          "项目课程关联"
+        ],
+        "summary": "项目课程关联新增",
+        "operationId": "courseRelAdd",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenericBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectCourseRel/update": {
+      "put": {
+        "tags": [
+          "项目课程关联"
+        ],
+        "summary": "项目课程关联更新",
+        "operationId": "courseRelUpdate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenericBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projectCourseRel/del": {
+      "delete": {
+        "tags": [
+          "项目课程关联"
+        ],
+        "summary": "项目课程关联删除",
+        "operationId": "courseRelDel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoBool"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "用户列表",
+        "operationId": "adminUsers",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "工号 / 姓名关键字",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgCode",
+            "in": "query",
+            "description": "学院编码",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "roleCode",
+            "in": "query",
+            "description": "角色码 BUILDER / MANAGER / ADMIN",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoUserList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "新增用户",
+        "operationId": "adminUserCreate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "put": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "更新用户",
+        "operationId": "adminUserUpdate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "删除用户",
+        "operationId": "adminUserDelete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/roles": {
+      "get": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "角色列表",
+        "operationId": "adminRoles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoRoleList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/roles/{roleCode}/menus": {
+      "put": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "更新角色关联菜单",
+        "operationId": "adminRoleMenus",
+        "parameters": [
+          {
+            "name": "roleCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "menus": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "menus": [
+                  "/dashboard",
+                  "/project/square",
+                  "/project/audit"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orgs": {
+      "get": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "学院 / 租户列表",
+        "operationId": "adminOrgs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoOrgList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orgs/{orgCode}": {
+      "put": {
+        "tags": [
+          "系统管理员"
+        ],
+        "summary": "更新学院信息",
+        "operationId": "adminOrgUpdate",
+        "parameters": [
+          {
+            "name": "orgCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOrgDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/chat": {
+      "post": {
+        "tags": [
+          "AI项目助手"
+        ],
+        "summary": "发送会话消息，取回助手回复",
+        "operationId": "assistantChat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantChatReq"
+              },
+              "example": {
+                "message": "请帮我梳理这个项目的选题与简介",
+                "docText": "",
+                "scene": "BASIC",
+                "difyFileId": "",
+                "history": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoAssistant"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/parseDoc": {
+      "post": {
+        "tags": [
+          "AI项目助手"
+        ],
+        "summary": "解析上传文档（docx / xlsx / txt / pdf）为纯文本，供助手回填",
+        "operationId": "assistantParseDoc",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "上传的文档文件"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoDocParse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/status-stats": {
+      "get": {
+        "tags": [
+          "首页看板"
+        ],
+        "summary": "各项目状态当前数量统计",
+        "operationId": "dashboardStatusStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoGenericList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/trend": {
+      "get": {
+        "tags": [
+          "首页看板"
+        ],
+        "summary": "近 N 天项目提交趋势",
+        "operationId": "dashboardTrend",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "天数",
+            "schema": {
+              "type": "integer",
+              "default": 7
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoGenericList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/todos": {
+      "get": {
+        "tags": [
+          "首页看板"
+        ],
+        "summary": "待办事项分页（待审核项目）",
+        "operationId": "dashboardTodos",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPageGeneric"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dict/items": {
+      "get": {
+        "tags": [
+          "数据字典"
+        ],
+        "summary": "按类型查询字典项",
+        "operationId": "dictItems",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoGenericList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "数据字典"
+        ],
+        "summary": "新增字典项",
+        "operationId": "dictItemCreate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenericBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/file/upload": {
+      "post": {
+        "tags": [
+          "文件上传"
+        ],
+        "summary": "上传项目资料文件（封面 / 视频 / 附件）",
+        "operationId": "fileUpload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "本地文件"
+                  },
+                  "fileType": {
+                    "type": "string",
+                    "description": "IMAGE / VIDEO / FILE，不传按后缀推断"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scoring/phaseTemplates": {
+      "get": {
+        "tags": [
+          "评分模板"
+        ],
+        "summary": "按项目类型获取默认阶段模板（个人 / 团队）",
+        "operationId": "phaseTemplates",
+        "parameters": [
+          {
+            "name": "practiceMode",
+            "in": "query",
+            "description": "PERSONAL 个人 / TEAM 团队",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PERSONAL",
+                "TEAM"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutVoGenericList"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Page": {
+        "name": "page",
+        "in": "query",
+        "description": "页码，从 1 开始",
+        "schema": {
+          "type": "integer",
+          "default": 1
+        }
+      },
+      "PageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "description": "每页条数",
+        "schema": {
+          "type": "integer",
+          "default": 10
+        }
+      }
+    },
+    "schemas": {
+      "OutVoVoid": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "OutVoBool": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "GenericBody": {
+        "type": "object",
+        "description": "通用对象字段，按实际业务表传入",
+        "additionalProperties": true
+      },
+      "OutVoGeneric": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "OutVoGenericList": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "ResultPageGeneric": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "pageCount": {
+                "type": "integer"
+              },
+              "totalNumber": {
+                "type": "integer"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ProjectFileDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "文件原名"
+          },
+          "fileDescription": {
+            "type": "string",
+            "description": "文件说明"
+          },
+          "fileUrl": {
+            "type": "string",
+            "description": "访问路径"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64",
+            "description": "字节"
+          },
+          "fileType": {
+            "type": "string",
+            "enum": [
+              "IMAGE",
+              "VIDEO",
+              "FILE"
+            ]
+          },
+          "fileExtension": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          }
+        }
+      },
+      "PhaseTaskDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "description": "1 阶段 / 2 任务"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "阶段 / 任务名称"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE",
+              "DOING",
+              "TODO",
+              "REJECT"
+            ]
+          },
+          "studyHours": {
+            "type": "number",
+            "description": "学时"
+          },
+          "phaseDescription": {
+            "type": "string",
+            "description": "阶段讲解"
+          },
+          "deliverable": {
+            "type": "string"
+          },
+          "taskDescription": {
+            "type": "string",
+            "description": "任务描述"
+          },
+          "taskType": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "skillPoints": {
+            "type": "string",
+            "description": "能力技能点，逗号分隔"
+          },
+          "resultTemplateUrl": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhaseTaskDTO"
+            }
+          }
+        }
+      },
+      "ProjectResourceReq": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "主键ID（编辑时必传，新增不传）"
+          },
+          "projectTitle": {
+            "type": "string",
+            "description": "项目名称"
+          },
+          "fieldCategory": {
+            "type": "string",
+            "description": "应用领域"
+          },
+          "practiceMode": {
+            "type": "string",
+            "enum": [
+              "PERSONAL",
+              "TEAM"
+            ],
+            "description": "实训方式"
+          },
+          "practiceHours": {
+            "type": "integer",
+            "description": "实训时长（学时）"
+          },
+          "techTags": {
+            "type": "string",
+            "description": "技能标签，逗号分隔"
+          },
+          "coverImage": {
+            "type": "string",
+            "description": "封面图片 URL"
+          },
+          "projectIntro": {
+            "type": "string",
+            "description": "项目简介，500 字以内"
+          },
+          "introVideo": {
+            "type": "string",
+            "description": "说明视频 URL"
+          },
+          "teamName": {
+            "type": "string",
+            "description": "教学团队"
+          },
+          "practiceEnv": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "CODE_EDITOR",
+              "DEVOPS"
+            ],
+            "description": "实训环境"
+          },
+          "publicScope": {
+            "type": "string",
+            "enum": [
+              "SCHOOL",
+              "ALL"
+            ],
+            "description": "公开范围：SCHOOL 本校 / ALL 全域"
+          },
+          "courseIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "涉及课程ID列表"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectFileDTO"
+            }
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhaseTaskDTO"
+            }
+          }
+        }
+      },
+      "ProjectResourceDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectTitle": {
+            "type": "string"
+          },
+          "fieldCategory": {
+            "type": "string"
+          },
+          "practiceMode": {
+            "type": "string"
+          },
+          "practiceHours": {
+            "type": "integer"
+          },
+          "techTags": {
+            "type": "string"
+          },
+          "coverImage": {
+            "type": "string"
+          },
+          "projectIntro": {
+            "type": "string"
+          },
+          "introVideo": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "practiceEnv": {
+            "type": "string"
+          },
+          "publicScope": {
+            "type": "string"
+          },
+          "projectStatus": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "REVIEW",
+              "REJECT",
+              "APPROVED",
+              "DISABLED"
+            ]
+          },
+          "submitTimes": {
+            "type": "integer"
+          },
+          "auditUserId": {
+            "type": "string"
+          },
+          "auditUserName": {
+            "type": "string"
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "auditRemark": {
+            "type": "string"
+          },
+          "creatorId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "creatorName": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseInfoDTO"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectFileDTO"
+            }
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhaseTaskDTO"
+            }
+          }
+        }
+      },
+      "ProjectAuditReq": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "项目ID"
+          },
+          "auditResult": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ],
+            "description": "APPROVE 通过 / REJECT 不通过"
+          },
+          "auditComment": {
+            "type": "string",
+            "description": "审核意见 / 不通过理由（驳回必填）"
+          }
+        }
+      },
+      "ProjectCopyReq": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "源项目 ID"
+          },
+          "projectTitle": {
+            "type": "string",
+            "description": "新项目名称（选填）"
+          }
+        }
+      },
+      "CourseInfoDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "courseCode": {
+            "type": "string"
+          },
+          "courseName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "CourseInfoBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "courseCode": {
+            "type": "string"
+          },
+          "courseName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminUserDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "description": "工号"
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名"
+          },
+          "orgCode": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "roleCode": {
+            "type": "string",
+            "enum": [
+              "BUILDER",
+              "MANAGER",
+              "ADMIN"
+            ]
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENABLED",
+              "DISABLED"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminRoleDTO": {
+        "type": "object",
+        "properties": {
+          "roleCode": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "menus": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "builtin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AdminOrgDTO": {
+        "type": "object",
+        "properties": {
+          "orgCode": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string"
+          },
+          "memberCount": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENABLED",
+              "DISABLED"
+            ]
+          }
+        }
+      },
+      "AssistantMessage": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "AssistantChatReq": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "用户输入"
+          },
+          "docText": {
+            "type": "string",
+            "description": "文档解析纯文本"
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "BASIC",
+              "FILE",
+              "PHASE"
+            ],
+            "description": "BASIC 基础信息 / FILE 资料说明 / PHASE 阶段任务"
+          },
+          "difyFileId": {
+            "type": "string",
+            "description": "Dify 文件库 upload_file_id"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantMessage"
+            },
+            "description": "历史消息（预留）"
+          }
+        }
+      },
+      "OutVoProject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProjectResourceDTO"
+          }
+        }
+      },
+      "ResultPageProject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "pageCount": {
+                "type": "integer"
+              },
+              "totalNumber": {
+                "type": "integer"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProjectResourceDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "AuditLogDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "auditUserId": {
+            "type": "string"
+          },
+          "auditUserName": {
+            "type": "string"
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "auditResult": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "SUBMIT"
+            ]
+          },
+          "auditRemark": {
+            "type": "string"
+          }
+        }
+      },
+      "OutVoAuditLog": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuditLogDTO"
+          }
+        }
+      },
+      "OutVoAuditLogList": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogDTO"
+            }
+          }
+        }
+      },
+      "ResultPageAuditLog": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "pageCount": {
+                "type": "integer"
+              },
+              "totalNumber": {
+                "type": "integer"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AuditLogDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "OutVoCourse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CourseInfoDTO"
+          }
+        }
+      },
+      "OutVoCourseList": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseInfoDTO"
+            }
+          }
+        }
+      },
+      "ResultPageCourse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "pageCount": {
+                "type": "integer"
+              },
+              "totalNumber": {
+                "type": "integer"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CourseInfoDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "OutVoUserList": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUserDTO"
+            }
+          }
+        }
+      },
+      "OutVoRoleList": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRoleDTO"
+            }
+          }
+        }
+      },
+      "OutVoOrgList": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrgDTO"
+            }
+          }
+        }
+      },
+      "OutVoAssistant": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "reply": {
+                "type": "string",
+                "description": "助手回复文本"
+              },
+              "fill": {
+                "type": "object",
+                "description": "可回填表单的结构化建议",
+                "additionalProperties": true,
+                "properties": {}
+              }
+            }
+          }
+        }
+      },
+      "OutVoDocParse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "fileName": {
+                "type": "string"
+              },
+              "docText": {
+                "type": "string"
+              },
+              "difyFileId": {
+                "type": "string"
+              },
+              "unsupported": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "OutVoFile": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProjectFileDTO"
+          }
+        }
+      }
+    }
+  }
+}

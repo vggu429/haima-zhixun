@@ -1,0 +1,110 @@
+package com.ilive.train.entity;
+
+import lombok.*;
+import lombok.experimental.SuperBuilder;
+import com.baomidou.mybatisplus.annotation.*;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import com.ilive.common.core.domain.BaseEntity;
+
+/**
+ * 教学阶段-阶段附件表实体
+ * @author zhachang
+ * @since 2025/10/27
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName("arr_phase_file")
+@ApiModel(value = "ArrPhaseFile实体对象", description = "教学阶段-阶段附件表")
+public class ArrPhaseFile extends BaseEntity {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+    * 主键
+    */
+    @TableId("id")
+    private String id;
+    /**
+    * 项目主表ID
+    */
+    @ApiModelProperty("项目主表ID")
+    @TableField("info_id")
+    private String infoId;
+    /**
+    * 阶段ID
+    */
+    @ApiModelProperty("阶段ID")
+    @TableField("phase_id")
+    private String phaseId;
+    /**
+    * 文件名
+    */
+    @ApiModelProperty("文件名")
+    @TableField("file_name")
+    private String fileName;
+    /**
+    * 文件说明
+    */
+    @ApiModelProperty("文件说明")
+    @TableField("file_description")
+    private String fileDescription;
+    /**
+    * 文件大小（字节）
+    */
+    @ApiModelProperty("文件大小（字节）")
+    @TableField("file_size")
+    private Long fileSize;
+    /**
+    * 文件类型
+    */
+    @ApiModelProperty("文件类型")
+    @TableField("file_type")
+    private String fileType;
+    /**
+    * 文件后缀（不含点号）
+    */
+    @ApiModelProperty("文件后缀（不含点号）")
+    @TableField("file_extension")
+    private String fileExtension;
+    /**
+    * 文件访问URL
+    */
+    @ApiModelProperty("文件访问URL")
+    @TableField("file_url")
+    private String fileUrl;
+    /**
+    * 附件标记（project_material：项目资料，standard_output：标准成果物，output_template：成果物模板，task ：任务资料）
+    */
+    @ApiModelProperty("附件标记（project_material：项目资料，standard_output：标准成果物，output_template：成果物模板，task ：任务资料）")
+    @TableField("file_tag")
+    private String fileTag;
+    /**
+    * 数据权限编码
+    */
+    @ApiModelProperty("数据权限编码")
+    @TableField("org_code")
+    private String orgCode;
+    /**
+    * 租户ID
+    */
+    @ApiModelProperty("租户ID")
+    @TableField(value = "saas_id", fill = FieldFill.INSERT)
+    private Long saasId;
+    /**
+    * 逻辑平台编码
+    */
+    @ApiModelProperty("逻辑平台编码")
+    @TableField(value = "platform_code", fill = FieldFill.INSERT)
+    private String platformCode;
+    /**
+    * 排序字段
+    */
+    @ApiModelProperty("排序字段")
+    @TableField("sort_order")
+    private Integer sortOrder;
+
+}

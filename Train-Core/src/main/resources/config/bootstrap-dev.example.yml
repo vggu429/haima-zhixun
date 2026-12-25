@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        namespace: school3
+        username: school
+        password: CHANGE_ME_NACOS_PASSWORD
+      discovery:
+        namespace: school3
+        username: school
+        password: CHANGE_ME_NACOS_PASSWORD
+    config:
+      profile: dev
+

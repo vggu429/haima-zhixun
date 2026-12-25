@@ -1,0 +1,13 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
+                   http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+    <changeSet author="somnuscy" id="20250821000001">
+        <sql>
+            ALTER TABLE `tab_test`
+            ADD COLUMN `name`  varchar(255) NULL COMMENT '姓名' AFTER `id`,
+            ADD COLUMN `sex`  varchar(1) NULL DEFAULT '' COMMENT '性别' AFTER `name`;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.9.xsd">
+
+    <changeSet id="20260519000001-1" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity"/>
+            <not>
+                <columnExists tableName="proc_activity" columnName="activity_status"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity">
+            <column name="activity_status" type="int" defaultValueNumeric="0" remarks="签到运行状态:0未开始,100进行中,1已结束">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519000001-2" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity"/>
+            <not>
+                <columnExists tableName="proc_activity" columnName="absence_counted_flag"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity">
+            <column name="absence_counted_flag" type="tinyint" defaultValueNumeric="0" remarks="缺勤结算标记:0未结算,1已结算">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260519000001-3" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity"/>
+            <not>
+                <indexExists tableName="proc_activity" indexName="idx_proc_activity_status_timing"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="proc_activity" indexName="idx_proc_activity_status_timing">
+            <column name="activity_status"/>
+            <column name="timing_execute_time"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260519000001-4" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_detail"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*)
+                FROM information_schema.TABLE_CONSTRAINTS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'proc_activity_sign_detail'
+                  AND CONSTRAINT_NAME = 'uniq_activity_student'
+                  AND CONSTRAINT_TYPE = 'UNIQUE'
+            </sqlCheck>
+        </preConditions>
+        <addUniqueConstraint tableName="proc_activity_sign_detail"
+                             columnNames="activity_id,student_id"
+                             constraintName="uniq_activity_student"/>
+    </changeSet>
+
+    <changeSet id="20260519000001-5" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_detail"/>
+            <not>
+                <indexExists tableName="proc_activity_sign_detail" indexName="idx_sign_detail_activity_status"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="proc_activity_sign_detail" indexName="idx_sign_detail_activity_status">
+            <column name="activity_id"/>
+            <column name="detail_status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260519000001-6" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <not>
+                <indexExists tableName="proc_activity_sign_main" indexName="idx_sign_main_activity"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="proc_activity_sign_main" indexName="idx_sign_main_activity">
+            <column name="activity_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.9.xsd">
+
+    <changeSet id="20260615000001-1" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_main" columnName="college_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_main">
+            <column name="college_id" type="bigint" remarks="导师学院ID"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260615000001-2" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_main" columnName="college_name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_main">
+            <column name="college_name" type="varchar(200)" remarks="导师学院名称"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260615000001-3" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_main" columnName="teacher_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_main">
+            <column name="teacher_id" type="bigint" remarks="导师ID"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260615000001-4" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_main" columnName="teacher_name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_main">
+            <column name="teacher_name" type="varchar(100)" remarks="导师姓名"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260615000001-5" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_main" columnName="work_number"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_main">
+            <column name="work_number" type="varchar(100)" remarks="导师工号"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260615000001-6" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_detail"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_detail" columnName="study_number"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_detail">
+            <column name="study_number" type="varchar(100)" remarks="学号"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20260615000001-7" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_main"/>
+            <columnExists tableName="proc_activity_sign_main" columnName="work_number"/>
+        </preConditions>
+        <modifyDataType
+            tableName="proc_activity_sign_main"
+            columnName="work_number"
+            newDataType="varchar(100)"/>
+    </changeSet>
+
+    <changeSet id="20260615000001-8" author="codex">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="proc_activity_sign_detail"/>
+            <not>
+                <columnExists tableName="proc_activity_sign_detail" columnName="study_number"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="proc_activity_sign_detail">
+            <column name="study_number" type="varchar(100)" remarks="学号"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

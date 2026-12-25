@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ilive.train.mapper.ConfMaterialMentorEvaluationMapper">
+
+    <!-- 分页查询教师教学质量评价（基于签到明细表） -->
+    <select id="selectPageByMentorRelation" resultType="com.ilive.train.entity.ConfMaterialMentorEvaluation">
+        SELECT DISTINCT
+            e.*
+        FROM proc_activity_sign_detail d
+        INNER JOIN proc_activity_sign_main m ON d.activity_id = m.activity_id
+            AND m.del_flag = 0 AND m.status = '1'
+        LEFT JOIN conf_material_mentor_relation mr
+            ON d.material_id = mr.project_id
+            AND m.teacher_id = mr.mentor_id
+            AND mr.del_flag = 0
+        -- 步骤2：通过 conf_project_material 补充项目信息（用于学期匹配）
+        LEFT JOIN conf_project_material pm
+            ON d.material_id = pm.id
+            AND pm.del_flag = 0
+        -- 步骤2：通过 conf_material_course_design 补充课程设计信息（用于评价匹配）
+        LEFT JOIN conf_material_course_design cd
+            ON d.material_id = cd.material_id
+            AND cd.del_flag = 0
+        -- 步骤4：通过 conf_material_mentor_evaluation 获取评分和评语
+        INNER JOIN conf_material_mentor_evaluation e
+            ON m.teacher_id = e.mentor_id
+            AND cd.course_code = e.course_code
+            AND e.del_flag = 0
+            AND (
+                CASE 
+                    WHEN LOCATE(' ', pm.semester_name) > 0 
+                    THEN SUBSTRING_INDEX(pm.semester_name, ' ', 1)
+                    ELSE pm.semester_name
+                END
+            ) = e.semester_year
+            AND (
+                CASE 
+                    WHEN LOCATE(' ', pm.semester_name) > 0 
+                    THEN TRIM(SUBSTRING(pm.semester_name, LOCATE(' ', pm.semester_name) + 1))
+                    ELSE ''
+                END
+            ) = e.semester_name
+        WHERE d.del_flag = 0 AND d.status = '1'
+          AND d.detail_status NOT IN (100, 3)
+        <if test="materialId != null">
+            AND d.material_id = #{materialId}
+        </if>
+        ORDER BY e.created_date DESC
+    </select>
+
+</mapper>
